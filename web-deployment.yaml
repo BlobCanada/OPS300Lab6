@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab6-web
+  labels:
+    app: lab6-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lab6-web
+  template:
+    metadata:
+      labels:
+        app: lab6-web
+    spec:
+      imagePullSecrets:
+        - name: creds
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: lab6-web
+      containers:
+        - name: web
+          image: registry.assign.bhodes.300.ops:5000/simple-web:v1
+          ports:
+            - containerPort: 80
